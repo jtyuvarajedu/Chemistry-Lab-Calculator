@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#103d39">
+<title>Chemistry Lab Calculator</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#123b38;--teal:#08675d;--muted:#47655e;--edge:#cedcd5;--paper:#f6f7f0;--lime:#d8f69b}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,"Noto Sans Tamil",sans-serif}
+main{margin:auto;max-width:1010px;padding:clamp(17px,5vw,48px) 22px 25px}
+header,.row,.tools,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:18px;letter-spacing:-.4px}
+svg{flex:none}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.13;margin:31px 0 21px;letter-spacing:-1.5px}
+h2{font-size:23px;margin:0;line-height:1.22;letter-spacing:-.55px}
+p{margin:0}
+button,input{font:inherit;color:inherit;min-width:0}
+button{background:transparent;cursor:pointer;min-height:44px;border:1px solid var(--edge);border-radius:10px;font-weight:650;padding:10px 14px}
+button:hover{border-color:var(--teal);background:#eef5eb}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #dd812c;outline-offset:3px}
+#lang{padding:7px 14px;font-size:14px;background:#fff}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 17px}
+nav button{font-size:14px;padding:10px 4px;line-height:1.35;background:#fff}
+nav button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+.sheet{border:1px solid var(--edge);border-radius:20px;display:grid;grid-template-columns:1.12fr 1fr;background:white;overflow:hidden;box-shadow:0 10px 20px #103d3905}
+form,aside{padding:clamp(21px,3.8vw,37px);min-width:0}
+#hint{font-size:14px;color:var(--muted);margin:9px 0 21px;max-width:48ch}
+#fields{display:grid;gap:13px}
+label{display:block;font-size:14px;font-weight:650}
+.entry{display:flex;gap:8px;align-items:center;border-radius:10px;border:1px solid #bbcdc6;margin-top:5px;padding:0 15px;background:#fcfdfa}
+.entry:focus-within{border-color:#147862;box-shadow:0 0 0 2px #c5e3d2}
+.entry input{background:transparent;border:0;line-height:1.35;font-weight:550;font-size:19px;padding:10px 0;width:100%;font-variant-numeric:tabular-nums;outline:0}
+.entry span{color:var(--muted);font-weight:500;white-space:nowrap}
+.tools{justify-content:flex-start;gap:18px;margin-top:18px}
+.tools button{font-size:14px;border:0;padding:9px 0;color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+.tools button:first-child{background:var(--lime);color:var(--ink);border-radius:9px;padding:9px 16px;text-decoration:none}
+.tools button:hover{filter:brightness(.96)}
+aside{background:#103d39;color:#fff;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center}
+aside:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(#ffffff35 1px,transparent 1.2px) right 7px top 7px/14px 14px;mask-image:linear-gradient(220deg,#000,transparent 37%);pointer-events:none}
+#tag{font-size:12px;letter-spacing:1.3px;text-transform:uppercase;color:var(--lime);font-weight:700}
+output{display:block;font-size:clamp(39px,4vw,56px);font-weight:630;line-height:1.18;letter-spacing:-1px;overflow-wrap:anywhere;margin:12px 0 20px;font-variant-numeric:tabular-nums}
+output small{font-size:.45em;font-weight:500;letter-spacing:0}
+output.note{font-size:19px;letter-spacing:0;line-height:1.5}
+#rule{padding-top:20px;border-top:1px solid #ffffff36;font-size:17px;color:#ddf3e6}
+#math{font-size:16px;overflow-wrap:anywhere;color:var(--lime);margin-top:9px;line-height:1.6}
+#detail{color:#c2dcd2;font-size:14px;margin-top:18px;line-height:1.65}
+#detail:empty,#math:empty{display:none}
+footer{align-items:flex-start;color:var(--muted);font-size:13px;margin:19px 2px 0}
+footer a{color:var(--teal);text-underline-offset:3px}
+:lang(ta) h1,:lang(ta) h2,:lang(ta) #tag,:lang(ta) .brand{letter-spacing:0;line-height:1.5}
+:lang(ta) h1{font-size:clamp(23px,3.8vw,35px)}
+:lang(ta) nav button{font-size:13px;overflow-wrap:anywhere}
+:lang(ta) h2{font-size:20px}
+@media(max-width:790px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}.sheet{grid-template-columns:1fr}main{max-width:570px;padding-inline:15px}h1{margin:21px 0 17px}#fields{gap:10px}.entry input{padding:8px 0}#hint{margin:6px 0 14px}nav{margin-bottom:12px}form,aside{padding:19px 20px}.tools{margin-top:14px}output{margin:6px 0 14px}#rule{padding-top:12px}footer{flex-direction:column;gap:5px;margin-top:14px}#detail{margin-top:10px}}
+@media(max-width:370px){nav button{font-size:13px}.brand{font-size:16px}main{padding-inline:10px}.tools{gap:11px}.tools button:first-child{padding-inline:10px}:lang(ta) nav button{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg aria-hidden="true" height="36" width="36" viewBox="0 0 36 36" fill="none">
+<rect width="36" height="36" rx="11" fill="#103d39"/><path d="M13 7h10m-8 0v8L8.8 25q-1.5 3 2 3h14.4q3.5 0 2-3L21 15V7" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+<path d="m11.5 25.7 3.4-5.8q3 1.4 6.2 0l3.4 5.8z" fill="#d8f69b"/><circle cx="18" cy="17" r="1.3" fill="#d8f69b"/></svg>
+<span id="brand">Chemistry Lab</span></div>
+<button id="lang" type="button" lang="ta">தமிழ்</button>
+</header>
+<h1 id="title">Lab calculator</h1>
+<noscript>Open this file in a browser with JavaScript enabled to use the calculator.</noscript>
+<nav id="modes" aria-label="Calculators"></nav>
+<section class="sheet">
+<form id="form" autocomplete="off">
+<h2 id="task"></h2>
+<p id="hint"></p>
+<div id="fields"></div>
+<div class="tools"><button type="button" id="example">Load example</button><button type="button" id="clear">Clear</button></div>
+</form>
+<aside aria-live="polite" aria-atomic="true">
+<div id="tag"></div><output id="answer"></output>
+<div id="rule"></div><p id="math"></p><p id="detail"></p>
+</aside>
+</section>
+<footer><p id="foot"></p><a href="https://www.ciaaw.org/abridged-atomic-weights.htm" target="_blank" rel="noopener noreferrer" id="source"></a></footer>
+</main>
+<script>
+'use strict';
+// Numerical values from CIAAW's Abridged Standard Atomic Weights 2024.
+// Elements without a standard atomic weight are intentionally omitted.
+const weights = {"H":1.008,"He":4.0026,"Li":6.94,"Be":9.0122,"B":10.81,"C":12.011,"N":14.007,"O":15.999,"F":18.998,"Ne":20.18,"Na":22.99,"Mg":24.305,"Al":26.982,"Si":28.085,"P":30.974,"S":32.06,"Cl":35.45,"Ar":39.95,"K":39.098,"Ca":40.078,"Sc":44.956,"Ti":47.867,"V":50.942,"Cr":51.996,"Mn":54.938,"Fe":55.845,"Co":58.933,"Ni":58.693,"Cu":63.546,"Zn":65.38,"Ga":69.723,"Ge":72.63,"As":74.922,"Se":78.971,"Br":79.904,"Kr":83.798,"Rb":85.468,"Sr":87.62,"Y":88.906,"Zr":91.222,"Nb":92.906,"Mo":95.95,"Ru":101.07,"Rh":102.91,"Pd":106.42,"Ag":107.87,"Cd":112.41,"In":114.82,"Sn":118.71,"Sb":121.76,"Te":127.6,"I":126.9,"Xe":131.29,"Cs":132.91,"Ba":137.33,"La":138.91,"Ce":140.12,"Pr":140.91,"Nd":144.24,"Sm":150.36,"Eu":151.96,"Gd":157.25,"Tb":158.93,"Dy":162.5,"Ho":164.93,"Er":167.26,"Tm":168.93,"Yb":173.05,"Lu":174.97,"Hf":178.49,"Ta":180.95,"W":183.84,"Re":186.21,"Os":190.23,"Ir":192.22,"Pt":195.08,"Au":196.97,"Hg":200.59,"Tl":204.38,"Pb":207.2,"Bi":208.98,"Th":232.04,"Pa":231.04,"U":238.03};
+const el = id => document.getElementById(id);
+let tamil = false, active = 0;
+const t = (en, ta) => tamil ? ta : en;
+const fmt = n => Number(n.toPrecision(7)).toString();
+function check(test, english, translation) {
+  if (!test) throw new Error(t(english, translation));
+}
+
+// Read chemical formulas without evaluating the input as JavaScript.
+// Accept nested groups and a middle dot before a hydrate component.
+function composition(raw) {
+  const formula = raw.replace(/[₀-₉]/g, c => String(c.charCodeAt(0) - 8320));
+  const problem = () => { throw new Error(t('Check symbols and brackets. Try H2O or Ca(OH)2.', 'குறியீடுகளையும் அடைப்புக்குறிகளையும் சரிபார்க்கவும். உதாரணம் H2O, Ca(OH)2.')); };
+  if (!formula || formula.length > 120) problem();
+  const mix = (target, source, multiplier) => {
+    for (const [key, amount] of source) {
+      const next = (target.get(key) || 0) + amount * multiplier;
+      if (!Number.isSafeInteger(next) || next > 1000000) problem();
+      target.set(key, next);
+    }
+  };
+  const total = new Map();
+  formula.split('·').forEach((part, index) => {
+    let pos = 0;
+    function digits() {
+      const match = /^\d+/.exec(part.slice(pos));
+      if (!match) return 1;
+      if (match[0][0] === '0') problem();
+      pos += match[0].length;
+      return Number(match[0]);
+    }
+    function group(end = '') {
+      const atoms = new Map();
+      while (pos < part.length && part[pos] !== end) {
+        const c = part[pos];
+        if (c === '(' || c === '[') {
+          pos++;
+          const inside = group(c === '(' ? ')' : ']');
+          mix(atoms, inside, digits());
+        } else {
+          const match = /^[A-Z][a-z]?/.exec(part.slice(pos));
+          if (!match) problem();
+          const symbol = match[0];
+          check(Object.hasOwn(weights, symbol), 'Unknown or unsupported element: ' + symbol, 'அட்டவணையில் இல்லாத தனிமம்: ' + symbol);
+          pos += symbol.length;
+          mix(atoms, [[symbol,1]], digits());
+        }
+      }
+      if (!atoms.size || (end && part[pos++] !== end)) problem();
+      return atoms;
+    }
+    const coefficient = index === 0 ? 1 : digits();
+    mix(total, group(), coefficient);
+  });
+  return total;
+}
+
+// Each entry declares the labels, units, example values and calculation.
+// A numeric field may be zero only when the last parameter is true.
+const modes = [
+  {
+    name:['Molarity','மோலாரிட்டி'], task:['Find the molarity','மோலாரிட்டி கணக்கிடுக'],
+    hint:['Use the final volume of the solution. The result updates as you type.','கரைசலின் இறுதிக் கனஅளவை உள்ளிடுங்கள். விடை தானாக மாறும்.'],
+    fields:[['Solute mass','கரைபொருளின் நிறை','g','5.844',true],['Molar mass','மோலார் நிறை','g/mol','58.44'],['Solution volume','கரைசலின் கனஅளவு','mL','500']],
+    label:['Molarity','மோலாரிட்டி'],rule:['M = mass ÷ molar mass ÷ volume in L','M = நிறை ÷ மோலார் நிறை ÷ கனஅளவு (L)'],
+    solve:([m,w,v]) => [m/w/(v/1000),'mol/L',m+' ÷ '+w+' ÷ '+fmt(v/1000),v+' mL = '+fmt(v/1000)+' L']
+  },
+  {
+    name:['Dilution','நீர்த்தல்'],task:['Find the stock volume','மூலக் கரைசலின் கனஅளவு'],
+    hint:['Use the same solute for both concentrations. Enter the total final volume.','இரு செறிவுகளுக்கும் ஒரே கரைபொருளைப் பயன்படுத்துங்கள். இறுதி மொத்தக் கனஅளவை உள்ளிடுங்கள்.'],
+    fields:[['Stock concentration','மூலக் கரைசலின் செறிவு','mol/L','1'],['Target concentration','தேவையான செறிவு','mol/L','0.1'],['Final volume','இறுதிக் கனஅளவு','mL','100']],
+    label:['Stock volume','தேவையான மூலக் கரைசல்'], rule:['C₁V₁ = C₂V₂','C₁V₁ = C₂V₂'],
+    solve:([a,b,v]) => {
+      check(b<=a,'The target cannot exceed the stock concentration.','தேவையான செறிவு மூலக் கரைசலின் செறிவை விட அதிகமாக இருக்கக் கூடாது.');
+      return [b/a*v,'mL',b+' × '+v+' ÷ '+a,t('Final solution volume is ','கரைசலின் இறுதிக் கனஅளவு ')+v+' mL.'];
+    }
+  },
+  {
+    name:['Molar mass','மோலார் நிறை'],task:['Enter a formula','வாய்பாட்டை உள்ளிடுக'],
+    hint:['Use capital letters correctly. Try H2O, Ca(OH)2 or CuSO4·5H2O.','பெரிய, சிறிய எழுத்துகளைக் கவனிக்கவும். உதாரணம் H2O, Ca(OH)2, CuSO4·5H2O.'],
+    fields:[['Chemical formula','வேதியியல் வாய்பாடு','','H2O']],
+    label:['Molar mass','மோலார் நிறை'],rule:['Sum of atom counts × atomic weights','அணுக்களின் எண்ணிக்கை × அணு எடை ஆகியவற்றின் கூட்டுத்தொகை'],
+    solve:([s]) => {
+      const atoms = [...composition(s)];
+      const mass = atoms.reduce((a,[k,n])=>a+weights[k]*n,0);
+      return [mass,'g/mol',atoms.map(([k,n])=>k+' ('+n+' × '+weights[k]+')').join(' + '),
+        t('Abridged atomic weights. Use neutral formulas without charge or isotope labels.','சுருக்கப்பட்ட அணு எடைகள். மின்சுமை அல்லது ஐசோடோப்புக் குறிகளைச் சேர்க்க வேண்டாம்.')];
+    }
+  },
+  {
+    name:['Normality','நார்மாலிட்டி'],task:['Find the normality','நார்மாலிட்டி கணக்கிடுக'],
+    hint:['The factor depends on the reaction. Use the number of equivalents per mole for your equation.','காரணியின் மதிப்பு வினையைப் பொறுத்தது. ஒரு மோலுக்கான சமானங்களின் எண்ணிக்கையை உள்ளிடுங்கள்.'],
+    fields:[['Molarity','மோலாரிட்டி','mol/L','0.25',true],['Equivalence factor','சமானக் காரணி','eq/mol','2']],
+    label:['Normality','நார்மாலிட்டி'],rule:['N = molarity × equivalence factor','N = மோலாரிட்டி × சமானக் காரணி'],
+    solve:([m,f])=>[m*f,'N',m+' × '+f,'1 N = 1 eq/L']
+  },
+  {
+    name:['Percent','சதவீதம்'],task:['Mass per volume','நிறை / கனஅளவு'],
+    hint:['Calculate grams of solute per 100 mL of solution.','100 mL கரைசலில் உள்ள கரைபொருளின் நிறையை கிராமில் கணக்கிடுங்கள்.'],
+    fields:[['Solute mass','கரைபொருளின் நிறை','g','5',true],['Solution volume','கரைசலின் கனஅளவு','mL','250']],
+    label:['Mass/volume percent','நிறை / கனஅளவு சதவீதம்'], rule:['% w/v = g ÷ mL × 100','% w/v = g ÷ mL × 100'],
+    solve:([m,v])=>[m/v*100,'% w/v',m+' ÷ '+v+' × 100',fmt(m/v*100)+' g / 100 mL']
+  },
+  {
+    name:['PPM','PPM'],task:['Parts per million','பத்து லட்சத்தில் பங்குகள்'],
+    hint:['Use the total mass of the solution, including the solute. No density assumption is needed.','கரைபொருள் உட்படக் கரைசலின் மொத்த நிறையை உள்ளிடுங்கள்.'],
+    fields:[['Solute mass','கரைபொருளின் நிறை','mg','3',true],['Solution mass','கரைசலின் நிறை','kg','1.5']],
+    label:['Mass fraction','நிறைப் பின்னம்'],rule:['ppm by mass = mg ÷ kg','நிறை அடிப்படையில் ppm = mg ÷ kg'],
+    solve:([m,k])=>{
+      check(m/k<=1e6,'Solute mass exceeds the total mass. Check the units.','கரைபொருளின் நிறை மொத்த நிறையை விட அதிகம். அலகுகளைச் சரிபார்க்கவும்.');
+      return [m/k,'ppm',m+' ÷ '+k,'1 ppm = 1 mg/kg'];
+    }
+  }
+];
+function update() {
+  const mode = modes[active];
+  const output = el('answer');
+  output.className = '';
+  el('rule').textContent = t(...mode.rule);
+  el('math').textContent = el('detail').textContent = '';
+  try {
+    const values = mode.fields.map(([en,ta,unit,,allowZero], i) => {
+      const value = el('v'+i).value.trim();
+      check(value, 'Fill in all fields to see the result.', 'விடையைப் பார்க்க எல்லா விவரங்களையும் உள்ளிடுங்கள்.');
+      if (!unit) return value;
+      const n = Number(value);
+      const valid = /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value);
+      check(valid && Number.isFinite(n) && n>=0 && (n>0 || allowZero) && n<=1e30 && (n>=1e-30 || !/[1-9]/.test(value.split(/[eE]/)[0])),
+        'Check '+en.toLowerCase()+'. '+(allowZero?'Use zero or a positive number.':'Use a positive number.')+' Range for nonzero values is 1e-30 to 1e30.',
+        ta+' மதிப்பைச் சரிபார்க்கவும். '+(allowZero?'பூஜ்ஜியம் அல்லது நேர்மதிப்பை உள்ளிடுங்கள்.':'பூஜ்ஜியத்தை விட அதிகமான மதிப்பை உள்ளிடுங்கள்.')+' (1e-30 – 1e30)');
+      return n;
+    });
+    const [value,unit,working,detail] = mode.solve(values);
+    const suffix = document.createElement('small');
+    suffix.textContent = unit;
+    output.replaceChildren(fmt(value)+' ',suffix);
+    el('math').textContent = working;
+    el('detail').textContent = detail;
+  } catch (error) {
+    output.className = 'note';
+    output.textContent = error.message;
+  }
+}
+function render(oldValues) {
+  document.documentElement.lang = tamil?'ta':'en';
+  el('lang').textContent = t('தமிழ்','English');
+  el('lang').lang = tamil?'en':'ta';
+  el('brand').textContent = t('Chemistry Lab','வேதியியல்');
+  el('title').textContent = t('Lab calculator','கணக்கீட்டுக் கருவி');
+  el('example').textContent = t('Load example','உதாரணம்');
+  el('clear').textContent = t('Clear','அழி');
+  el('foot').textContent = t('For learning. Check units and round to the precision of your measurements.','கற்றலுக்கான கருவி. அலகுகளையும் அளவீடுகளின் துல்லியத்தையும் சரிபார்க்கவும்.');
+  el('source').textContent = t('Atomic weights · CIAAW','அணு எடைகள் · CIAAW');
+  el('modes').setAttribute('aria-label',t('Calculators','கணக்கீடுகள்'));
+  el('modes').replaceChildren(...modes.map((mode,i) => {
+    const button = document.createElement('button');
+    button.type='button';
+    button.textContent=t(...mode.name);
+    button.setAttribute('aria-pressed', String(active===i));
+    button.onclick = () => {
+      if (i===active) return;
+      saved[active] = readFields();
+      active=i;
+      render(saved[active]);
+      el('modes').children[i].focus({preventScroll:true});
+    };
+    return button;
+  }));
+  const mode = modes[active];
+  ['task','tag','hint'].forEach(id=>el(id).textContent=t(...mode[id==='tag'?'label':id]));
+  el('fields').replaceChildren(...mode.fields.map(([en,ta,unit,example],i) => {
+    const label = document.createElement('label');
+    const entry = document.createElement('span');
+    const input = document.createElement('input');
+    const suffix = document.createElement('span');
+    entry.className='entry';
+    input.id='v'+i;
+    input.inputMode=unit?'decimal':'text';
+    input.spellcheck=false;
+    input.autocapitalize='off';
+    input.maxLength=120;
+    input.placeholder=t('e.g. ','உதா. ')+example;
+    input.value=oldValues?.[i] ?? example;
+    input.addEventListener('input',update);
+    suffix.textContent=unit;
+    entry.append(input,suffix);
+    label.append(t(en,ta),entry);
+    return label;
+  }));
+  update();
+}
+const saved = [];
+const readFields = () => Array.from(document.querySelectorAll('#fields input'),input=>input.value);
+el('lang').onclick = () => { tamil=!tamil; render(readFields()); };
+el('form').onsubmit = event => { event.preventDefault(); update(); };
+el('example').onclick = () => render();
+el('clear').onclick = () => { render(modes[active].fields.map(()=>'')); el('v0').focus(); };
+render();
+</script>
+</body></html>
